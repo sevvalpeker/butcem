@@ -1,0 +1,27 @@
+# Gradle / derleme çıktıları
+.gradle/
+build/
+.kotlin/
+.externalNativeBuild
+.cxx
+captures/
+
+# Yerel ayarlar (SDK yolu vb.)
+local.properties
+
+# Android Studio
+*.iml
+.idea/
+.navigation/
+
+# İmzalama anahtarları ve çıktı paketleri asla depoya girmesin
+*.jks
+*.keystore
+keystore.properties
+*.apk
+*.aab
+
+# İşletim sistemi / OneDrive
+.DS_Store
+Thumbs.db
+desktop.ini
