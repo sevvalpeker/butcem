@@ -1,4 +1,4 @@
-package com.example.finansim;
+package com.sevvalpeker.butcem;
 
 import static org.junit.Assert.assertEquals;
 

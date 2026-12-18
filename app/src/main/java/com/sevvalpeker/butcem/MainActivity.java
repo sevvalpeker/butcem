@@ -1,4 +1,4 @@
-package com.example.finansim;
+package com.sevvalpeker.butcem;
 
 import android.Manifest;
 import android.app.AlertDialog;

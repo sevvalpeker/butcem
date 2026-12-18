@@ -20,6 +20,6 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 # WebView JavaScript köprüsü (küçültme açılırsa metotlar silinmesin)
--keepclassmembers class com.example.finansim.MainActivity$AndroidBridge {
+-keepclassmembers class com.sevvalpeker.butcem.MainActivity$AndroidBridge {
     @android.webkit.JavascriptInterface <methods>;
 }

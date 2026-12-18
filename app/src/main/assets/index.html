@@ -97,7 +97,7 @@
         /* SUMMARY */
         .summary-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
         .sum-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; }
-        .sum-row:last-child { border-bottom:none; font-weight:700; color:var(--accent); font-size:14px; }
+        .sum-row.total { border-bottom:none; font-weight:700; color:var(--accent); font-size:14px; }
         .sum-label { color:var(--text2); }
         .sum-val { font-weight:600; }
 
@@ -154,6 +154,15 @@
         .exp-actions { text-align:right; }
         .exp-del { background:none; border:none; color:var(--text3); font-size:11px; font-family:inherit; cursor:pointer; margin-top:4px; padding:2px 0; }
         .paid { opacity:0.55; }
+        .segment { display:flex; background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:4px; margin-bottom:14px; }
+        .segment button { flex:1; background:none; border:none; color:var(--text3); border-radius:9px; padding:10px; font-size:13px; font-weight:600; font-family:inherit; cursor:pointer; }
+        .segment button.active { background:#0d2010; color:var(--accent); }
+        .month-nav { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+        .month-nav .month-label { flex:1; text-align:center; font-size:15px; font-weight:600; }
+        .month-nav button:disabled { opacity:0.3; }
+        .exp-amount.income { color:var(--accent); }
+        .sum-note { font-size:11px; color:var(--text3); margin-top:8px; }
+        input[type=date].inp { color-scheme:dark; }
         .toggle-row { display:flex; align-items:center; gap:10px; margin-top:12px; font-size:13px; color:var(--text2); cursor:pointer; }
         .toggle-row input { width:18px; height:18px; accent-color:var(--accent); }
 
@@ -198,29 +207,40 @@
     <div class="screen" id="screen-expense">
         <div class="page-header">
             <div>
-                <div class="page-title">Harcama Ekle</div>
-                <div class="page-sub">Kategori seç ve kaydet</div>
+                <div class="page-title" id="txTitle">Harcama Ekle</div>
+                <div class="page-sub" id="txSub">Kategori seç ve kaydet</div>
             </div>
         </div>
 
-        <div class="sec-title">Kategori</div>
-        <div class="cat-grid" id="catGrid"></div>
+        <div class="segment">
+            <button id="segExpense" class="active" onclick="setTxType('expense')">💸 Harcama</button>
+            <button id="segIncome" onclick="setTxType('income')">💰 Gelir</button>
+        </div>
+
+        <div id="catSection">
+            <div class="sec-title">Kategori</div>
+            <div class="cat-grid" id="catGrid"></div>
+        </div>
 
         <div class="form-card">
             <div class="inp-label">Tutar (₺)</div>
             <input class="inp" type="number" id="expAmount" placeholder="0.00" inputmode="decimal" />
             <div class="inp-label">Açıklama</div>
             <input class="inp" type="text" id="expDesc" placeholder="Açıklama (isteğe bağlı)" />
-            <div class="inp-label">Ödeme Yöntemi</div>
-            <select class="inp" id="expPayment">
-                <option value="nakit">Nakit (TL)</option>
-                <option value="kk">Kredi Kartı</option>
-            </select>
-            <div id="ccSelectWrap" class="hidden">
-                <div class="inp-label">Hangi Kart?</div>
-                <select class="inp" id="expCC"></select>
+            <div class="inp-label">Tarih</div>
+            <input class="inp" type="date" id="expDate" />
+            <div id="paymentSection">
+                <div class="inp-label">Ödeme Yöntemi</div>
+                <select class="inp" id="expPayment">
+                    <option value="nakit">Nakit (TL)</option>
+                    <option value="kk">Kredi Kartı</option>
+                </select>
+                <div id="ccSelectWrap" class="hidden">
+                    <div class="inp-label">Hangi Kart?</div>
+                    <select class="inp" id="expCC"></select>
+                </div>
             </div>
-            <button class="btn-primary" onclick="saveExpense()">💾 Harcamayı Kaydet</button>
+            <button class="btn-primary" id="txSaveBtn" onclick="saveTx()">💾 Harcamayı Kaydet</button>
         </div>
     </div>
 
@@ -228,8 +248,14 @@
         <div class="page-header">
             <div>
                 <div class="page-title">Özet</div>
-                <div class="page-sub">Bu ay</div>
+                <div class="page-sub">Gelir ve giderler</div>
             </div>
+        </div>
+
+        <div class="month-nav">
+            <button class="icon-btn" style="color:var(--text)" aria-label="Önceki ay" onclick="shiftMonth(-1)">‹</button>
+            <div class="month-label" id="monthLabel"></div>
+            <button class="icon-btn" style="color:var(--text)" aria-label="Sonraki ay" id="nextMonthBtn" onclick="shiftMonth(1)">›</button>
         </div>
 
         <div class="summary-card" id="summaryTotals"></div>
@@ -237,7 +263,9 @@
         <div class="sec-title">Kategoriye Göre Harcama</div>
         <div class="summary-card" id="catBars"></div>
 
-        <div class="sec-title">Son Harcamalar</div>
+        <div class="sec-title">Hareketler</div>
+        <input class="inp" type="search" id="txSearch" placeholder="🔍 Açıklamada ara" oninput="renderTxList()" />
+        <select class="inp" id="txFilter" onchange="renderTxList()"></select>
         <div id="expList"></div>
     </div>
 
@@ -314,7 +342,7 @@
         <span class="nav-icon">🏠</span>Ana Sayfa
     </div>
     <div class="nav-item" onclick="showScreen('expense',this)" id="nav-expense">
-        <span class="nav-icon">💸</span>Harcama
+        <span class="nav-icon">💸</span>Ekle
     </div>
     <div class="nav-item" onclick="showScreen('summary',this)" id="nav-summary">
         <span class="nav-icon">📊</span>Özet
@@ -376,6 +404,26 @@
     </div>
 </div>
 
+<div class="modal-overlay" id="editTxModal">
+    <div class="modal-sheet">
+        <button class="modal-close" onclick="closeModal('editTxModal')">✕</button>
+        <div class="modal-title" id="editTxTitle">Harcamayı Düzenle</div>
+        <div class="inp-label">Tutar (₺)</div>
+        <input class="inp" type="number" id="editAmount" inputmode="decimal" />
+        <div class="inp-label">Açıklama</div>
+        <input class="inp" type="text" id="editDesc" />
+        <div class="inp-label">Tarih</div>
+        <input class="inp" type="date" id="editDate" />
+        <div id="editExpenseFields">
+            <div class="inp-label">Kategori</div>
+            <select class="inp" id="editCat"></select>
+            <div class="inp-label">Ödeme Yöntemi</div>
+            <select class="inp" id="editMethod"></select>
+        </div>
+        <button class="btn-primary" onclick="saveTxEdit()">💾 Değişikliği Kaydet</button>
+    </div>
+</div>
+
 <script>
     // ========== STATE ==========
     const DEFAULT_CATEGORIES = [
@@ -399,6 +447,9 @@
     let state = sanitizeState({});
     let editingCC = -1;
     let editingBill = -1;
+    let txType = 'expense';          // Ekle ekranında seçili tür: 'expense' | 'income'
+    let editingTx = null;            // { kind, id }
+    let summaryMonth = monthKey();   // Özet ekranında gösterilen ay (YYYY-AA)
 
     // ========== HELPERS ==========
     function esc(v) {
@@ -414,6 +465,17 @@
     function fmt(n) { return Math.round(num(n)).toLocaleString('tr-TR'); }
     function fmt2(n) { return num(n).toLocaleString('tr-TR',{minimumFractionDigits:0,maximumFractionDigits:2}); }
     function monthKey(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
+    const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+    function monthTitle(key) { const [y, m] = key.split('-').map(Number); return MONTHS[m - 1] + ' ' + y; }
+    function dateInputValue(ts) { const d = new Date(ts); return monthKey(d) + '-' + String(d.getDate()).padStart(2,'0'); }
+    function todayValue() { return dateInputValue(Date.now()); }
+    /** Tarih alanını zaman damgasına çevirir; bugünse şu anı, geçmiş günse öğlen 12'yi kullanır. Geçersiz/gelecekse null. */
+    function tsFromDateInput(v) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+      if (!m || v > todayValue()) return null;
+      return v === todayValue() ? Date.now() : new Date(+m[1], +m[2] - 1, +m[3], 12).getTime();
+    }
+    function toast(msg) { if (window.Android && Android.showToast) Android.showToast(msg); else alert(msg); }
     function isValidColor(c) { return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c || ''); }
     function val(id) { return document.getElementById(id).value; }
     function setVal(id, v) { document.getElementById(id).value = v; }
@@ -471,13 +533,20 @@
           id: str(e.id, uid(), 40),
           cat: str(e.cat, categories[0].id, 40),
           amount: nonNeg(e.amount),
+          applied: e.applied == null ? nonNeg(e.amount) : Math.min(nonNeg(e.applied), nonNeg(e.amount)),
           desc: str(e.desc, '', 80),
           payment: e.payment === 'kk' ? 'kk' : 'nakit',
           ccId: e.ccId != null ? String(e.ccId) : null,
-          date: new Date(ts).toLocaleDateString('tr-TR'),
           ts
         };
       }).filter(e => e.amount > 0);
+
+      const incomes = (Array.isArray(p.incomes) ? p.incomes : []).filter(Boolean).map(g => ({
+        id: str(g.id, uid(), 40),
+        amount: nonNeg(g.amount),
+        desc: str(g.desc, 'Gelir', 80),
+        ts: num(g.ts, Date.now())
+      })).filter(g => g.amount > 0);
 
       const selectedCat = categories.find(c => c.id === p.selectedCat) ? p.selectedCat : categories[0].id;
       const bgPhoto = typeof p.bgPhoto === 'string' && p.bgPhoto.startsWith('data:image/') ? p.bgPhoto : null;
@@ -494,7 +563,7 @@
           sourceDate: typeof r.sourceDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.sourceDate) ? r.sourceDate : null
         },
         autoRates: p.autoRates !== false,
-        creditCards, bills, expenses, categories, selectedCat,
+        creditCards, bills, expenses, incomes, categories, selectedCat,
         bgColor: isValidColor(p.bgColor) ? p.bgColor : '#0a0a0a',
         bgPhoto
       };
@@ -534,6 +603,7 @@
       renderAll();
       setDateDisplay();
       setupPaymentWatch();
+      setVal('expDate', todayValue());
       syncReminders();
       checkDueReminders();
       if (state.autoRates && (!state.rates.updatedAt || Date.now() - state.rates.updatedAt > RATE_MAX_AGE_MS)) {
@@ -543,8 +613,7 @@
 
     function setDateDisplay() {
       const now = new Date();
-      const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-      document.getElementById('dateDisplay').textContent = months[now.getMonth()] + ' ' + now.getFullYear();
+      document.getElementById('dateDisplay').textContent = monthTitle(monthKey(now));
     }
 
     function renderAll() {
@@ -564,7 +633,8 @@
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       document.getElementById('screen-' + name).classList.add('active');
       (el || document.getElementById('nav-' + name)).classList.add('active');
-      if (name === 'summary') renderSummary();
+      if (name === 'summary') { summaryMonth = monthKey(); renderSummary(); }
+      if (name === 'expense') setVal('expDate', todayValue());
       window.scrollTo(0, 0);
     }
 
@@ -824,7 +894,7 @@
       save(); renderCatGrid(); renderCatManage(); renderSummary();
     }
 
-    // ========== EXPENSES ==========
+    // ========== GELİR VE HARCAMALAR ==========
     function setupPaymentWatch() {
       document.getElementById('expPayment').addEventListener('change', function() {
         const show = this.value === 'kk';
@@ -842,79 +912,204 @@
       if (state.creditCards.some(cc => cc.id === current)) sel.value = current;
     }
 
-    function saveExpense() {
-      const amount = num(String(val('expAmount')).replace(',', '.'));
-      if (!(amount > 0)) return alert('Geçerli bir tutar girin');
-      const cat = catById(state.selectedCat);
-      const desc = str(val('expDesc'), cat ? cat.name : '', 80);
-      const payment = val('expPayment') === 'kk' ? 'kk' : 'nakit';
-      let ccId = null;
+    function cardById(id) { return state.creditCards.find(c => c.id === id); }
+    function txList(kind) { return kind === 'income' ? state.incomes : state.expenses; }
 
-      if (payment === 'kk') {
-        const cc = state.creditCards.find(c => c.id === val('expCC'));
-        if (!cc) return alert('Lütfen önce bir kredi kartı ekleyin veya seçin');
-        cc.used += amount;
-        ccId = cc.id;
+    /** Hareketi bakiyeye işler. applied: nakitten gerçekten düşülen tutar (bakiye yetmezse daha az olabilir). */
+    function applyTx(kind, t) {
+      if (kind === 'income') { state.assets.tl += t.amount; return; }
+      if (t.payment === 'kk') {
+        const cc = cardById(t.ccId);
+        if (cc) cc.used += t.amount;
+        t.applied = t.amount;
       } else {
-        if (amount > state.assets.tl && !confirm(`Nakit varlığınız (₺ ${fmt(state.assets.tl)}) bu harcamadan az. Yine de kaydedilsin mi?`)) return;
-        state.assets.tl = Math.max(0, state.assets.tl - amount);
+        t.applied = Math.min(state.assets.tl, t.amount);
+        state.assets.tl -= t.applied;
       }
-
-      const now = new Date();
-      state.expenses.unshift({
-        id: uid(), cat: state.selectedCat, amount, desc, payment, ccId,
-        date: now.toLocaleDateString('tr-TR'), ts: now.getTime()
-      });
-
-      if (!save()) return;
-      setVal('expAmount', '');
-      setVal('expDesc', '');
-      renderAssets(); renderCCs(); renderCatGrid(); renderSummary();
-      if (window.Android && Android.showToast) Android.showToast('✅ Harcama kaydedildi');
-      else alert('✅ Harcama kaydedildi!');
     }
 
-    function deleteExpense(idx) {
-      const e = state.expenses[idx];
-      if (!e) return;
-      if (!confirm(`₺ ${fmt(e.amount)} tutarındaki "${e.desc}" harcaması silinsin mi? Tutar ${e.payment === 'kk' ? 'karta' : 'nakit varlığınıza'} geri eklenecek.`)) return;
-      if (e.payment === 'kk') {
-        const cc = state.creditCards.find(c => c.id === e.ccId);
-        if (cc) cc.used = Math.max(0, cc.used - e.amount);
+    /** applyTx'in tersi: hareketin bakiyeye etkisini geri alır. */
+    function revertTx(kind, t) {
+      if (kind === 'income') { state.assets.tl = Math.max(0, state.assets.tl - t.amount); return; }
+      if (t.payment === 'kk') {
+        const cc = cardById(t.ccId);
+        if (cc) cc.used = Math.max(0, cc.used - t.amount);
       } else {
-        state.assets.tl += e.amount;
+        state.assets.tl += t.applied;
       }
-      state.expenses.splice(idx, 1);
-      save(); renderAssets(); renderCCs(); renderCatGrid(); renderSummary();
+    }
+
+    function confirmCash(amount, available) {
+      return amount <= available ||
+        confirm(`Nakit varlığınız (₺ ${fmt(available)}) bu harcamadan az. Yine de kaydedilsin mi?`);
+    }
+
+    function refreshAfterTx() {
+      renderAssets(); renderCCs(); renderCatGrid(); renderSummary();
+    }
+
+    function setTxType(type) {
+      txType = type;
+      const income = type === 'income';
+      document.getElementById('segExpense').classList.toggle('active', !income);
+      document.getElementById('segIncome').classList.toggle('active', income);
+      document.getElementById('catSection').classList.toggle('hidden', income);
+      document.getElementById('paymentSection').classList.toggle('hidden', income);
+      document.getElementById('txTitle').textContent = income ? 'Gelir Ekle' : 'Harcama Ekle';
+      document.getElementById('txSub').textContent = income ? 'Nakit (TL) varlığınıza eklenir' : 'Kategori seç ve kaydet';
+      document.getElementById('expDesc').placeholder = income ? 'Maaş, burs, harçlık…' : 'Açıklama (isteğe bağlı)';
+      document.getElementById('txSaveBtn').textContent = income ? '💾 Geliri Kaydet' : '💾 Harcamayı Kaydet';
+    }
+
+    function saveTx() {
+      const amount = num(String(val('expAmount')).replace(',', '.'));
+      if (!(amount > 0)) return alert('Geçerli bir tutar girin');
+      const ts = tsFromDateInput(val('expDate'));
+      if (ts === null) return alert('Geçerli bir tarih seçin (ileri tarih olamaz)');
+
+      const kind = txType;
+      let t;
+      if (kind === 'income') {
+        t = { id: uid(), amount, desc: str(val('expDesc'), 'Gelir', 80), ts };
+      } else {
+        const cat = catById(state.selectedCat);
+        const payment = val('expPayment') === 'kk' ? 'kk' : 'nakit';
+        const cc = payment === 'kk' ? cardById(val('expCC')) : null;
+        if (payment === 'kk' && !cc) return alert('Lütfen önce bir kredi kartı ekleyin veya seçin');
+        if (payment === 'nakit' && !confirmCash(amount, state.assets.tl)) return;
+        t = { id: uid(), cat: state.selectedCat, amount, desc: str(val('expDesc'), cat ? cat.name : '', 80),
+              payment, ccId: cc ? cc.id : null, ts };
+      }
+      applyTx(kind, t);
+      txList(kind).push(t);
+
+      if (!save()) { // depolama dolu: hareketi geri al
+        txList(kind).pop(); revertTx(kind, t);
+        return;
+      }
+      setVal('expAmount', '');
+      setVal('expDesc', '');
+      setVal('expDate', todayValue());
+      refreshAfterTx();
+      toast(kind === 'income' ? '✅ Gelir kaydedildi' : '✅ Harcama kaydedildi');
+    }
+
+    function deleteTx(kind, id) {
+      const list = txList(kind);
+      const idx = list.findIndex(t => t.id === id);
+      if (idx < 0) return;
+      const t = list[idx];
+      const effect = kind === 'income' ? 'Tutar nakit varlığınızdan düşülecek.'
+        : t.payment === 'kk' ? (cardById(t.ccId) ? 'Tutar kart borcundan düşülecek.' : 'Kartı bulunamadığı için bakiye değişmeyecek.')
+        : `Nakit varlığınıza ₺ ${fmt(t.applied)} geri eklenecek.`;
+      if (!confirm(`₺ ${fmt(t.amount)} tutarındaki "${t.desc}" silinsin mi? ${effect}`)) return;
+      revertTx(kind, t);
+      list.splice(idx, 1);
+      save(); refreshAfterTx();
+    }
+
+    function openTxEdit(kind, id) {
+      const t = txList(kind).find(x => x.id === id);
+      if (!t) return;
+      editingTx = { kind, id };
+      document.getElementById('editTxTitle').textContent = kind === 'income' ? 'Geliri Düzenle' : 'Harcamayı Düzenle';
+      document.getElementById('editExpenseFields').classList.toggle('hidden', kind === 'income');
+      setVal('editAmount', t.amount);
+      setVal('editDesc', t.desc);
+      setVal('editDate', dateInputValue(t.ts));
+      if (kind === 'expense') {
+        const cats = state.categories.map(c => `<option value="${esc(c.id)}">${esc(c.emoji + ' ' + c.name)}</option>`);
+        if (!catById(t.cat)) cats.unshift(`<option value="${esc(t.cat)}">📦 Diğer</option>`);
+        document.getElementById('editCat').innerHTML = cats.join('');
+        setVal('editCat', t.cat);
+        // Seçenek değeri: "nakit" veya "kk:<kart kimliği>"
+        const methods = ['<option value="nakit">Nakit (TL)</option>']
+          .concat(state.creditCards.map(c => `<option value="kk:${esc(c.id)}">💳 ${esc(c.name)}</option>`));
+        if (t.payment === 'kk' && !cardById(t.ccId)) methods.push(`<option value="kk:${esc(t.ccId || '')}">💳 Silinmiş kart</option>`);
+        document.getElementById('editMethod').innerHTML = methods.join('');
+        setVal('editMethod', t.payment === 'kk' ? 'kk:' + (t.ccId || '') : 'nakit');
+      }
+      openModal('editTxModal');
+    }
+
+    function saveTxEdit() {
+      if (!editingTx) return;
+      const { kind, id } = editingTx;
+      const list = txList(kind);
+      const idx = list.findIndex(t => t.id === id);
+      if (idx < 0) return closeModal('editTxModal');
+      const old = list[idx];
+
+      const amount = num(String(val('editAmount')).replace(',', '.'));
+      if (!(amount > 0)) return alert('Geçerli bir tutar girin');
+      const sameDay = val('editDate') === dateInputValue(old.ts);
+      const ts = sameDay ? old.ts : tsFromDateInput(val('editDate'));
+      if (ts === null) return alert('Geçerli bir tarih seçin (ileri tarih olamaz)');
+
+      const t = Object.assign({}, old, { amount, ts, desc: str(val('editDesc'), old.desc, 80) });
+      if (kind === 'expense') {
+        const method = val('editMethod');
+        t.cat = val('editCat');
+        t.payment = method === 'nakit' ? 'nakit' : 'kk';
+        t.ccId = method === 'nakit' ? null : (method.slice(3) || null);
+      }
+
+      // Bakiye yalnızca tutar ya da ödeme yöntemi değiştiyse yeniden hesaplanır.
+      if (t.amount !== old.amount || t.payment !== old.payment || t.ccId !== old.ccId) {
+        if (kind === 'expense' && t.payment === 'nakit') {
+          const available = state.assets.tl + (old.payment === 'nakit' ? old.applied : 0);
+          if (!confirmCash(amount, available)) return;
+        }
+        revertTx(kind, old);
+        applyTx(kind, t);
+      }
+      list[idx] = t;
+      save(); refreshAfterTx(); closeModal('editTxModal');
+      toast('✅ Değişiklik kaydedildi');
     }
 
     // ========== SUMMARY ==========
-    function renderSummary() {
-      const now = new Date();
-      const month = now.getMonth();
-      const year = now.getFullYear();
-      const thisMonthKey = monthKey(now);
-      const thisMonth = state.expenses.filter(e => {
-        const d = new Date(e.ts);
-        return d.getMonth() === month && d.getFullYear() === year;
-      });
-      const totalExp = thisMonth.reduce((s,e) => s+e.amount, 0);
-      const totalCC = state.creditCards.filter(cc => cc.installments > 0 || cc.monthly > 0).reduce((s,cc) => s+cc.monthly, 0);
-      const paidBills = state.bills.filter(b => b.paidMonth === thisMonthKey).reduce((s,b) => s+b.amount, 0);
-      const unpaidBills = state.bills.filter(b => b.paidMonth !== thisMonthKey).reduce((s,b) => s+b.amount, 0);
+    function inMonth(key) { return t => monthKey(new Date(t.ts)) === key; }
+    function sum(list) { return list.reduce((s, t) => s + t.amount, 0); }
 
-      document.getElementById('summaryTotals').innerHTML = `
-        <div class="sum-row"><span class="sum-label">Harcamalar</span><span class="sum-val">₺ ${fmt(totalExp)}</span></div>
-        <div class="sum-row"><span class="sum-label">Kredi Taksitleri</span><span class="sum-val">₺ ${fmt(totalCC)}</span></div>
-        <div class="sum-row"><span class="sum-label">Faturalar (ödenen)</span><span class="sum-val">₺ ${fmt(paidBills)}</span></div>
-        <div class="sum-row"><span class="sum-label">Faturalar (bekleyen)</span><span class="sum-val" style="color:var(--warn)">₺ ${fmt(unpaidBills)}</span></div>
-        <div class="sum-row"><span class="sum-label">TOPLAM</span><span class="sum-val">₺ ${fmt(totalExp+totalCC+paidBills+unpaidBills)}</span></div>
-      `;
+    function shiftMonth(delta) {
+      const [y, m] = summaryMonth.split('-').map(Number);
+      const key = monthKey(new Date(y, m - 1 + delta, 1));
+      if (key > monthKey()) return;
+      summaryMonth = key;
+      renderSummary();
+    }
+
+    function renderSummary() {
+      const current = summaryMonth === monthKey();
+      document.getElementById('monthLabel').textContent = monthTitle(summaryMonth);
+      document.getElementById('nextMonthBtn').disabled = current;
+
+      const expenses = state.expenses.filter(inMonth(summaryMonth));
+      const totalInc = sum(state.incomes.filter(inMonth(summaryMonth)));
+      const totalExp = sum(expenses);
+      const row = (label, value, style) =>
+        `<div class="sum-row"><span class="sum-label">${label}</span><span class="sum-val" style="${style || ''}">₺ ${fmt(value)}</span></div>`;
+
+      let rows = row('Gelir', totalInc, 'color:var(--accent)') + row('Harcamalar', totalExp);
+      let out = totalExp;
+      if (current) {
+        const totalCC = state.creditCards.reduce((s, cc) => s + cc.monthly, 0);
+        const paidBills = sum(state.bills.filter(b => b.paidMonth === summaryMonth));
+        const unpaidBills = sum(state.bills.filter(b => b.paidMonth !== summaryMonth));
+        out += totalCC + paidBills + unpaidBills;
+        rows += row('Kredi Taksitleri', totalCC) + row('Faturalar (ödenen)', paidBills)
+              + row('Faturalar (bekleyen)', unpaidBills, 'color:var(--warn)');
+      }
+      rows += row('Toplam gider', out);
+      const left = totalInc - out;
+      rows += row(current ? 'BU AY KALAN' : 'KALAN', left, left < 0 ? 'color:var(--danger)' : '').replace('sum-row', 'sum-row total');
+      document.getElementById('summaryTotals').innerHTML = rows
+        + (current ? '' : '<div class="sum-note">Taksit ve faturalar yalnızca içinde bulunulan ay için gösterilir.</div>');
 
       // Kategori çubukları (silinmiş kategorilerin harcamaları "Diğer" altında)
-      const groups = state.categories.map(c => ({ label: c.emoji + ' ' + c.name,
-        amt: thisMonth.filter(e => e.cat === c.id).reduce((s,e) => s+e.amount, 0) }));
-      const other = thisMonth.filter(e => !catById(e.cat)).reduce((s,e) => s+e.amount, 0);
+      const groups = state.categories.map(c => ({ label: c.emoji + ' ' + c.name, amt: sum(expenses.filter(e => e.cat === c.id)) }));
+      const other = sum(expenses.filter(e => !catById(e.cat)));
       if (other > 0) groups.push({ label: '📦 Diğer', amt: other });
       const maxAmt = Math.max(...groups.map(g => g.amt), 1);
       const colors = ['#4ade80','#22d3ee','#a78bfa','#fbbf24','#f87171','#fb923c','#34d399','#60a5fa'];
@@ -927,25 +1122,56 @@
           <span class="bar-amt">₺ ${fmt(g.amt)}</span>
         </div>`;
       }).join('');
-      document.getElementById('catBars').innerHTML = barsHtml || '<p style="color:var(--text3);font-size:13px">Henüz harcama yok</p>';
+      document.getElementById('catBars').innerHTML = barsHtml || '<p style="color:var(--text3);font-size:13px">Bu ay harcama yok</p>';
 
-      // Son harcamalar
-      const listHtml = state.expenses.slice(0,30).map((e, i) => {
-        const cat = catById(e.cat);
-        const cc = e.payment === 'kk' ? state.creditCards.find(c => c.id === e.ccId) : null;
-        const method = e.payment === 'kk' ? 'Kredi Kartı' + (cc ? ' · ' + cc.name : '') : 'Nakit';
+      renderTxFilter();
+      renderTxList();
+    }
+
+    function renderTxFilter() {
+      const sel = document.getElementById('txFilter');
+      const keep = sel.value || 'all';
+      sel.innerHTML = '<option value="all">Tüm hareketler</option><option value="income">Yalnızca gelirler</option><option value="expense">Yalnızca harcamalar</option>'
+        + state.categories.map(c => `<option value="cat:${esc(c.id)}">${esc(c.emoji + ' ' + c.name)}</option>`).join('');
+      sel.value = keep;
+      if (sel.selectedIndex < 0) sel.value = 'all';
+    }
+
+    /** Seçili ayın hareketlerini arama ve filtreye göre, yeniden eskiye listeler. */
+    function renderTxList() {
+      const q = val('txSearch').trim().toLocaleLowerCase('tr-TR');
+      const f = val('txFilter') || 'all';
+      const items = state.incomes.map(t => ({ kind: 'income', t }))
+        .concat(state.expenses.map(t => ({ kind: 'expense', t })))
+        .filter(({ kind, t }) => inMonth(summaryMonth)(t)
+          && (f === 'all' || f === kind || (kind === 'expense' && f === 'cat:' + t.cat))
+          && (!q || t.desc.toLocaleLowerCase('tr-TR').includes(q)))
+        .sort((a, b) => b.t.ts - a.t.ts);
+
+      const box = document.getElementById('expList');
+      box.innerHTML = items.map(({ kind, t }, i) => {
+        const income = kind === 'income';
+        const cat = income ? null : catById(t.cat);
+        const cc = !income && t.payment === 'kk' ? cardById(t.ccId) : null;
+        const method = income ? 'Gelir' : t.payment === 'kk' ? 'Kredi Kartı' + (cc ? ' · ' + cc.name : '') : 'Nakit';
         return `<div class="exp-row">
           <div>
-            <div class="exp-desc">${cat ? esc(cat.emoji) : '📦'} ${esc(e.desc)}</div>
-            <div class="exp-meta">${esc(e.date)} · ${esc(method)}</div>
+            <div class="exp-desc">${income ? '💰' : esc(cat ? cat.emoji : '📦')} ${esc(t.desc)}</div>
+            <div class="exp-meta">${new Date(t.ts).toLocaleDateString('tr-TR')} · ${esc(method)}</div>
           </div>
           <div class="exp-actions">
-            <div class="exp-amount">-₺ ${fmt(e.amount)}</div>
-            <button class="exp-del" onclick="deleteExpense(${i})">Sil</button>
+            <div class="exp-amount${income ? ' income' : ''}">${income ? '+' : '-'}₺ ${fmt(t.amount)}</div>
+            <button class="exp-del" data-act="edit" data-i="${i}">Düzenle</button>
+            <button class="exp-del" data-act="del" data-i="${i}" style="margin-left:8px">Sil</button>
           </div>
         </div>`;
-      }).join('');
-      document.getElementById('expList').innerHTML = listHtml || '<p style="color:var(--text3);font-size:13px">Harcama bulunamadı</p>';
+      }).join('') || '<p style="color:var(--text3);font-size:13px">Hareket bulunamadı</p>';
+      box.onclick = ev => {
+        const btn = ev.target.closest('button[data-act]');
+        if (!btn) return;
+        const { kind, t } = items[+btn.dataset.i];
+        (btn.dataset.act === 'edit' ? openTxEdit : deleteTx)(kind, t.id);
+      };
     }
 
     // ========== SETTINGS ==========

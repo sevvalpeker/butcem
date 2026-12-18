@@ -1,4 +1,4 @@
-package com.example.finansim;
+package com.sevvalpeker.butcem;
 
 import android.Manifest;
 import android.app.AlarmManager;
@@ -33,7 +33,7 @@ public class ReminderReceiver extends BroadcastReceiver {
     static final String CHANNEL_ID = "budget_reminders";
     private static final String PREFS = "reminders";
     private static final String KEY_ITEMS = "items";
-    private static final String ACTION_CHECK = "com.example.finansim.CHECK_REMINDERS";
+    private static final String ACTION_CHECK = "com.sevvalpeker.butcem.CHECK_REMINDERS";
     private static final int NOTIFICATION_ID = 1001;
     private static final int REMIND_DAYS = 3;
 
