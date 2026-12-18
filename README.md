@@ -8,11 +8,18 @@ Kişisel bütçe takibi için basit, çevrimdışı çalışan bir Android uygul
 - **Otomatik kurlar:** USD/TRY, EUR/TRY, gram altın ve gram gümüş fiyatları açılışta otomatik güncellenir (3 saatte bir). İstenirse elle de girilebilir.
 - **Kredi kartları:** Limit, kullanılan tutar, taksitler, son ödeme günü, ödeme yapma ve düzenleme.
 - **Faturalar:** Aylık son ödeme günü ve "ödendi" işareti.
+- **Taksitli harcama:** Toplam tutar ve taksit sayısı girilir; her ayın payı kendi ayına yazılır.
+- **Tekrarlayan işlemler:** Maaş, burs, kira ve abonelikler her ay kendiliğinden eklenir.
+- **Bütçe limitleri:** Kategori başına aylık limit; %80'e gelince ve aşılınca uyarı.
 - **Gelir ve harcamalar:** Tarihli kayıt, sonradan düzenleme ve silme; nakit ve kart bakiyesi kendiliğinden düzeltilir.
-- **Aylık özet:** Gelir, gider ve kalan tutar; geçmiş aylar, kategori grafiği, arama ve filtre.
+- **Aylık özet:** Gelir, gider ve kalan tutar; son 6 ayın grafiği, önceki ayla karşılaştırma, arama ve filtre.
+- **Birikim hedefleri:** Hedef tutar, ilerleme ve ayda ne kadar ayırmak gerektiği.
+- **Varlık geçmişi:** Toplam varlığın, altının, dövizin ve gümüşün zaman içindeki TL değeri.
+- **Ana ekran widget'ı:** Bu ayın kalanı ve tek dokunuşla harcama ekleme.
 - **Hatırlatıcılar:** Uygulama kapalıyken de son ödemesine 3 gün ya da daha az kalan kart ve faturalar için her gün bildirim.
-- **Yedekleme:** Verileri JSON dosyası olarak dışa aktarma ve geri yükleme.
-- **Görünüm:** Arka plan rengi ve fotoğrafı.
+- **Yedekleme:** Verileri JSON dosyası olarak dışa aktarma ve geri yükleme; istenirse seçilen klasöre haftalık otomatik yedek (son 8 yedek tutulur).
+- **Uygulama kilidi:** Parmak izi ya da telefonun ekran kilidi.
+- **Görünüm:** Koyu, açık ya da telefona uyan tema; arka plan rengi ve fotoğrafı.
 
 ## Kur kaynağı
 
@@ -22,9 +29,19 @@ Kurlar ücretsiz ve anahtarsız [fawazahmed0/exchange-api](https://github.com/fa
 
 | Dosya | Görevi |
 |---|---|
-| `app/src/main/assets/index.html` | Arayüz ve uygulama mantığının tamamı (HTML/CSS/JS, veriler `localStorage`'da) |
-| `app/src/main/java/.../MainActivity.java` | WebView kabuğu; dosya seçme, yedek kaydetme ve kur indirme köprüsü |
+| `app/src/main/assets/index.html`, `css/app.css` | Ekranlar ve görünüm |
+| `app/src/main/assets/js/core.js` | Hesaplar ve veri doğrulama (ekrandan bağımsız, testli) |
+| `app/src/main/assets/js/store.js` | Veriyi veritabanı satırlarına bölme, değişenleri bulma |
+| `app/src/main/assets/js/ui.js` | Onay pencereleri ve grafikler |
+| `app/src/main/assets/js/app.js` | Ekranların işleyişi |
+| `app/src/main/java/.../MainActivity.java` | WebView kabuğu; veri, dosya, kur ve kilit köprüsü |
+| `app/src/main/java/.../BudgetDatabase.java`, `Record*.java`, `StateJson.java` | SQLite (Room) veritabanı |
+| `app/src/main/java/.../BudgetWidget.java` | Ana ekran widget'ı |
+| `app/src/main/java/.../BackupWorker.java` | Haftalık otomatik yedek |
 | `app/src/main/java/.../ReminderReceiver.java` | Günlük ödeme hatırlatıcısı bildirimleri |
+| `tests/` | JavaScript testleri |
+
+Veriler 1.3.0'dan itibaren SQLite'ta durur; eski sürümün kayıtları ilk açılışta taşınır.
 
 ## Derleme
 
@@ -32,7 +49,9 @@ Gereksinimler: Android Studio (veya JDK 21 + Android SDK 36).
 
 ```bash
 ./gradlew assembleDebug        # APK: app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest    # birim testleri
+./gradlew testDebugUnitTest    # Java birim testleri
+./gradlew connectedDebugAndroidTest  # veritabanı testleri (bağlı cihaz ya da emülatör gerekir; uygulamayı cihazdan kaldırır)
+node --test "tests/*.test.js"  # JavaScript testleri (Node 22 veya üstü)
 ```
 
 Windows'ta `gradlew.bat` kullanın. GitHub'a her gönderimde Actions iş akışı testleri çalıştırır ve debug APK'yı **Artifacts** olarak ekler.
@@ -45,7 +64,7 @@ $env:JAVA_TOOL_OPTIONS="-Djdk.net.unixdomain.tmpdir=C:/Users/Public"
 
 ## Yayınlama
 
-`v1.2.0` gibi bir etiket gönderilince Actions imzalı APK'yı üretip **Releases** sayfasına ekler. Etiket, `app/build.gradle` içindeki `versionName` ile aynı olmalı; her sürümde `versionCode` da artırılmalıdır.
+`v1.3.0` gibi bir etiket gönderilince Actions imzalı APK'yı üretip **Releases** sayfasına ekler. Etiket, `app/build.gradle` içindeki `versionName` ile aynı olmalı; her sürümde `versionCode` da artırılmalıdır.
 
 Bir kez yapılacak hazırlık:
 
@@ -63,4 +82,6 @@ Anahtar dosyasını ve parolayı yedekleyin, depoya eklemeyin. Kaybolursa kurulu
 
 ## Gizlilik
 
-Uygulama yalnızca kur bilgisini indirmek ve yazı tipini yüklemek için internete bağlanır. Kişisel verileriniz cihazdan çıkmaz; yedek dosyası yalnızca siz dışa aktardığınızda, seçtiğiniz yere kaydedilir.
+Uygulama yalnızca kur bilgisini indirmek için internete bağlanır ve verilerinizi hiçbir sunucuya göndermez. Yedek dosyaları yalnızca sizin seçtiğiniz yere kaydedilir. Telefonda Google yedeklemesi açıksa Android, diğer uygulamalar gibi Bütçem'in verisini de Google hesabınıza yedekleyebilir.
+
+Yazı tipi: [Space Grotesk](https://github.com/floriankarsten/space-grotesk), SIL Open Font License 1.1.

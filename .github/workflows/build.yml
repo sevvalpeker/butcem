@@ -22,6 +22,13 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: JavaScript testleri
+        run: node --test "tests/*.test.js"
+
       - name: Birim testleri ve debug APK
         run: |
           chmod +x gradlew

@@ -1,6 +1,6 @@
 name: Yayınla
 
-# v1.2.0 gibi bir etiket gönderilince imzalı APK üretip GitHub Releases'e ekler.
+# v1.3.0 gibi bir etiket gönderilince imzalı APK üretip GitHub Releases'e ekler.
 on:
   push:
     tags: ['v*']
@@ -20,6 +20,13 @@ jobs:
           java-version: 21
 
       - uses: gradle/actions/setup-gradle@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: JavaScript testleri
+        run: node --test "tests/*.test.js"
 
       - name: Etiket ile sürüm numarası aynı mı
         run: |

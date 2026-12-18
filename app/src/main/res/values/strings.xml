@@ -1,3 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Bütçem</string>
+    <string name="widget_left">%1$s ayı kalan</string>
+    <string name="widget_preview_label">Bu ay kalan</string>
+    <string name="widget_preview_amount">₺ •••</string>
+    <string name="widget_add">Harcama ekle</string>
+    <string name="widget_description">Bu ayın kalanını gösterir, tek dokunuşla harcama ekler</string>
 </resources>

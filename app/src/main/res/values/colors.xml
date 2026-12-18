@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="widget_background">#FFFFFFFF</color>
+    <color name="widget_label">#FF4B5563</color>
+    <color name="widget_amount">#FF1A1C1A</color>
+    <color name="widget_button">#FF15803D</color>
+    <color name="widget_on_button">#FFFFFFFF</color>
 </resources>
