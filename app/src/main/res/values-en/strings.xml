@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_left">Left in %1$s</string>
+    <string name="widget_preview_label">Left this month</string>
+    <string name="widget_add">Add expense</string>
+    <string name="widget_description">Shows what is left this month and adds an expense with one tap</string>
+    <string name="widget_open">Tap to open</string>
+
+    <string name="channel_name">Payment reminders</string>
+    <string name="channel_description">Credit card and bill due dates</string>
+    <string name="upcoming_payments">Upcoming payments</string>
+    <string name="card_due_today">%1$s card payment is due today</string>
+    <string name="bill_due_today">%1$s bill is due today</string>
+    <plurals name="card_due">
+        <item quantity="one">%1$s card payment is due in %2$d day</item>
+        <item quantity="other">%1$s card payment is due in %2$d days</item>
+    </plurals>
+    <plurals name="bill_due">
+        <item quantity="one">%1$s bill is due in %2$d day</item>
+        <item quantity="other">%1$s bill is due in %2$d days</item>
+    </plurals>
+
+    <string name="pick_file">Pick a file</string>
+    <string name="need_screen_lock">Set up a screen lock in your phone settings first (PIN, pattern or fingerprint)</string>
+    <string name="lock_removed">App lock was turned off because the phone has no screen lock</string>
+    <string name="unlock">🔒 Unlock</string>
+    <string name="authenticate">Verify it is you to continue</string>
+    <string name="folder_picker_failed">Could not open the folder picker</string>
+    <string name="chosen_folder">Chosen folder</string>
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_failed">Could not save the backup: %1$s</string>
+</resources>

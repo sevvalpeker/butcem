@@ -5,13 +5,19 @@ Kişisel bütçe takibi için basit, çevrimdışı çalışan bir Android uygul
 ## Özellikler
 
 - **Varlıklar:** Altın, gümüş (gram), dolar, euro ve Türk lirası; toplam varlık TL olarak hesaplanır.
+- **Ay sonu tahmini:** Eldeki paradan bekleyen fatura, ekstre ve tekrarlayan ödemeleri düşer; ay sonunda ne kalacağını ve günde en fazla ne harcanabileceğini gösterir.
+- **Döviz ve altın alım satımı:** Alışta hesaptan TL düşer, varlık artar; satışta tersi.
+- **Hesaplar:** Nakit, banka ve birikim hesapları ayrı bakiyeyle; hesaplar arası aktarma.
 - **Otomatik kurlar:** USD/TRY, EUR/TRY, gram altın ve gram gümüş fiyatları açılışta otomatik güncellenir (3 saatte bir). İstenirse elle de girilebilir.
-- **Kredi kartları:** Limit, kullanılan tutar, taksitler, son ödeme günü, ödeme yapma ve düzenleme.
+- **Kredi kartları:** Limit, kullanılan tutar, hesap kesim gününe göre ekstre ve sonraki döneme kalan borç, taksitler, son ödeme günü, ödeme yapma ve düzenleme.
 - **Faturalar:** Aylık son ödeme günü ve "ödendi" işareti.
+- **Ödeme takvimi:** Kart, fatura, taksit ve tekrarlayan işlemler ay görünümünde; bir yıl ilerisine kadar. Bu ayın kart ve faturaları buradan ödenebilir.
+- **Sık kullanılanlar:** Kahve, ulaşım gibi harcamalar tek dokunuşla eklenir.
+- **Dövizli harcama:** Dolar ya da euroyla girilen tutar güncel (ya da elle yazılan) kurla TL'ye çevrilir.
 - **Taksitli harcama:** Toplam tutar ve taksit sayısı girilir; her ayın payı kendi ayına yazılır.
 - **Tekrarlayan işlemler:** Maaş, burs, kira ve abonelikler her ay kendiliğinden eklenir.
 - **Bütçe limitleri:** Kategori başına aylık limit; %80'e gelince ve aşılınca uyarı.
-- **Gelir ve harcamalar:** Tarihli kayıt, sonradan düzenleme ve silme; nakit ve kart bakiyesi kendiliğinden düzeltilir.
+- **Gelir ve harcamalar:** Tarihli kayıt, sonradan düzenleme ve silme; hesap ve kart bakiyesi kendiliğinden düzeltilir. Yanlışlıkla yapılan işlem "Geri al" ile döner.
 - **Aylık özet:** Gelir, gider ve kalan tutar; son 6 ayın grafiği, önceki ayla karşılaştırma, arama ve filtre.
 - **Birikim hedefleri:** Hedef tutar, ilerleme ve ayda ne kadar ayırmak gerektiği.
 - **Varlık geçmişi:** Toplam varlığın, altının, dövizin ve gümüşün zaman içindeki TL değeri.
@@ -19,6 +25,9 @@ Kişisel bütçe takibi için basit, çevrimdışı çalışan bir Android uygul
 - **Hatırlatıcılar:** Uygulama kapalıyken de son ödemesine 3 gün ya da daha az kalan kart ve faturalar için her gün bildirim.
 - **Yedekleme:** Verileri JSON dosyası olarak dışa aktarma ve geri yükleme; istenirse seçilen klasöre haftalık otomatik yedek (son 8 yedek tutulur).
 - **Uygulama kilidi:** Parmak izi ya da telefonun ekran kilidi.
+- **İlk açılış rehberi:** Hesap, gelir ve kart üç adımda girilir; istenirse atlanır.
+- **Dil:** Türkçe ve İngilizce.
+- **Erişilebilirlik:** Ekran okuyucu için adlandırılmış düğme ve alanlar, telefonun büyük yazı ayarına uyan düzen, yeterli renk kontrastı.
 - **Görünüm:** Koyu, açık ya da telefona uyan tema; arka plan rengi ve fotoğrafı.
 
 ## Kur kaynağı
@@ -30,18 +39,20 @@ Kurlar ücretsiz ve anahtarsız [fawazahmed0/exchange-api](https://github.com/fa
 | Dosya | Görevi |
 |---|---|
 | `app/src/main/assets/index.html`, `css/app.css` | Ekranlar ve görünüm |
+| `app/src/main/assets/js/i18n.js` | Çeviriler: kodda Türkçe metin yazılır, İngilizcesi buradaki sözlüktedir |
 | `app/src/main/assets/js/core.js` | Hesaplar ve veri doğrulama (ekrandan bağımsız, testli) |
 | `app/src/main/assets/js/store.js` | Veriyi veritabanı satırlarına bölme, değişenleri bulma |
 | `app/src/main/assets/js/ui.js` | Onay pencereleri ve grafikler |
 | `app/src/main/assets/js/app.js` | Ekranların işleyişi |
 | `app/src/main/java/.../MainActivity.java` | WebView kabuğu; veri, dosya, kur ve kilit köprüsü |
 | `app/src/main/java/.../BudgetDatabase.java`, `Record*.java`, `StateJson.java` | SQLite (Room) veritabanı |
+| `app/src/main/java/.../L10n.java` | Bildirim ve widget metinlerini uygulamanın dilinde verir |
 | `app/src/main/java/.../BudgetWidget.java` | Ana ekran widget'ı |
 | `app/src/main/java/.../BackupWorker.java` | Haftalık otomatik yedek |
 | `app/src/main/java/.../ReminderReceiver.java` | Günlük ödeme hatırlatıcısı bildirimleri |
 | `tests/` | JavaScript testleri |
 
-Veriler 1.3.0'dan itibaren SQLite'ta durur; eski sürümün kayıtları ilk açılışta taşınır.
+Veriler 1.3.0'dan itibaren SQLite'ta durur; eski sürümün kayıtları ilk açılışta taşınır. 1.4.0'da tek TL bakiyesi "Nakit" hesabına dönüşür.
 
 ## Derleme
 
@@ -64,7 +75,7 @@ $env:JAVA_TOOL_OPTIONS="-Djdk.net.unixdomain.tmpdir=C:/Users/Public"
 
 ## Yayınlama
 
-`v1.3.0` gibi bir etiket gönderilince Actions imzalı APK'yı üretip **Releases** sayfasına ekler. Etiket, `app/build.gradle` içindeki `versionName` ile aynı olmalı; her sürümde `versionCode` da artırılmalıdır.
+`v1.5.0` gibi bir etiket gönderilince Actions imzalı APK'yı üretip **Releases** sayfasına ekler. Etiket, `app/build.gradle` içindeki `versionName` ile aynı olmalı; her sürümde `versionCode` da artırılmalıdır.
 
 Bir kez yapılacak hazırlık:
 

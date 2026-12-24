@@ -19,7 +19,6 @@ import java.util.concurrent.Executors;
 public class BudgetWidget extends AppWidgetProvider {
 
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
-    private static final Locale TR = new Locale("tr", "TR");
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
@@ -45,21 +44,23 @@ public class BudgetWidget extends AppWidgetProvider {
         if (manager == null || manager.getAppWidgetIds(widget).length == 0) return;
 
         Calendar now = Calendar.getInstance();
+        Locale locale = L10n.locale(context);
         String amount;
         if (AppSettings.of(context).getBoolean(AppSettings.LOCK, false)) {
             amount = "₺ •••";
         } else {
             try {
                 long[] month = monthRange(now);
-                amount = format(BudgetDatabase.get(context).records().remaining(month[0], month[1]));
+                amount = format(BudgetDatabase.get(context).records().remaining(month[0], month[1]), locale);
             } catch (Exception e) {
                 Log.w("BudgetWidget", "Veri okunamadı", e);
-                amount = "Açmak için dokunun";
+                amount = L10n.text(context, R.string.widget_open);
             }
         }
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_budget);
         views.setTextViewText(R.id.widget_label,
-                context.getString(R.string.widget_left, now.getDisplayName(Calendar.MONTH, Calendar.LONG, TR)));
+                L10n.text(context, R.string.widget_left, now.getDisplayName(Calendar.MONTH, Calendar.LONG, locale)));
+        views.setContentDescription(R.id.widget_add, L10n.text(context, R.string.widget_add));
         views.setTextViewText(R.id.widget_amount, amount);
         views.setOnClickPendingIntent(R.id.widget_root, open(context, null, 1));
         views.setOnClickPendingIntent(R.id.widget_add, open(context, MainActivity.SCREEN_EXPENSE, 2));
@@ -74,8 +75,8 @@ public class BudgetWidget extends AppWidgetProvider {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    static String format(double amount) {
-        return "₺ " + NumberFormat.getIntegerInstance(TR).format(Math.round(amount));
+    static String format(double amount, Locale locale) {
+        return "₺ " + NumberFormat.getIntegerInstance(locale).format(Math.round(amount));
     }
 
     /** Ayın ilk anı ve sonraki ayın ilk anı. */

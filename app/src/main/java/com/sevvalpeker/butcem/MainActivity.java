@@ -154,7 +154,7 @@ public class MainActivity extends AppCompatActivity {
                 String type = (types != null && types.length > 0 && types[0].contains("/")) ? types[0] : "*/*";
                 intent.setType(type);
                 try {
-                    startActivityForResult(Intent.createChooser(intent, "Dosya Seç"), FILE_CHOOSER_REQUEST);
+                    startActivityForResult(Intent.createChooser(intent, L10n.text(MainActivity.this, R.string.pick_file)), FILE_CHOOSER_REQUEST);
                 } catch (Exception e) {
                     fileUploadCallback = null;
                     return false;
@@ -233,6 +233,15 @@ public class MainActivity extends AppCompatActivity {
             });
         }
 
+        /** Uygulamada seçilen dili ("tr" ya da "en") bildirim, widget ve sistem mesajları için saklar. */
+        @JavascriptInterface
+        public void setLanguage(String language) {
+            if (language.equals(settings().getString(AppSettings.LANGUAGE, null))) return;
+            settings().edit().putString(AppSettings.LANGUAGE, language).apply();
+            ReminderReceiver.createChannel(MainActivity.this);
+            BudgetWidget.refresh(MainActivity.this);
+        }
+
         @JavascriptInterface
         public String getDeviceSettings() {
             return deviceSettings();
@@ -243,7 +252,7 @@ public class MainActivity extends AppCompatActivity {
         public void setLock(boolean on) {
             runOnUiThread(() -> {
                 if (!canAuthenticate()) {
-                    Toast.makeText(MainActivity.this, "Önce telefonun ayarlarından ekran kilidi kurun (PIN, desen ya da parmak izi)",
+                    Toast.makeText(MainActivity.this, L10n.text(MainActivity.this, R.string.need_screen_lock),
                             Toast.LENGTH_LONG).show();
                     return;
                 }
@@ -261,7 +270,7 @@ public class MainActivity extends AppCompatActivity {
                 try {
                     startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), BACKUP_FOLDER_REQUEST);
                 } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "Klasör seçici açılamadı", Toast.LENGTH_LONG).show();
+                    Toast.makeText(MainActivity.this, L10n.text(MainActivity.this, R.string.folder_picker_failed), Toast.LENGTH_LONG).show();
                 }
             });
         }
@@ -353,12 +362,12 @@ public class MainActivity extends AppCompatActivity {
             settings().edit().putBoolean(AppSettings.LOCK, false).apply();
             applySecureFlag();
             BudgetWidget.refresh(this);
-            Toast.makeText(this, "Telefonda ekran kilidi olmadığı için uygulama kilidi kapatıldı", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, L10n.text(this, R.string.lock_removed), Toast.LENGTH_LONG).show();
             return;
         }
         webView.setVisibility(View.INVISIBLE);
         Button button = new Button(this);
-        button.setText("🔒 Kilidi aç");
+        button.setText(L10n.text(this, R.string.unlock));
         button.setAllCaps(false); // sistem dili İngilizceyken "i" yanlış büyütülüyor
         button.setTextColor(ContextCompat.getColor(this, R.color.widget_on_button));
         button.setBackgroundResource(R.drawable.widget_button);
@@ -390,7 +399,7 @@ public class MainActivity extends AppCompatActivity {
                 });
         prompt.authenticate(new BiometricPrompt.PromptInfo.Builder()
                 .setTitle(getString(R.string.app_name))
-                .setSubtitle("Devam etmek için kimliğinizi doğrulayın")
+                .setSubtitle(L10n.text(this, R.string.authenticate))
                 .setAllowedAuthenticators(AUTHENTICATORS)
                 .build());
     }
@@ -476,7 +485,7 @@ public class MainActivity extends AppCompatActivity {
         } catch (Exception ignored) {
             // Ad okunamazsa genel bir ad gösterilir.
         }
-        return "Seçilen klasör";
+        return L10n.text(context, R.string.chosen_folder);
     }
 
     // ---------- Kurlar ----------
@@ -528,9 +537,9 @@ public class MainActivity extends AppCompatActivity {
             try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
                 if (out == null) throw new IllegalStateException("Dosya açılamadı");
                 out.write(content.getBytes(StandardCharsets.UTF_8));
-                Toast.makeText(this, "Yedek kaydedildi", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, L10n.text(this, R.string.backup_saved), Toast.LENGTH_SHORT).show();
             } catch (Exception e) {
-                Toast.makeText(this, "Yedek kaydedilemedi: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, L10n.text(this, R.string.backup_failed, e.getMessage()), Toast.LENGTH_LONG).show();
             }
         }
     }

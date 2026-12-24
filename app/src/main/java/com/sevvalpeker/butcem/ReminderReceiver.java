@@ -52,8 +52,8 @@ public class ReminderReceiver extends BroadcastReceiver {
     static void createChannel(Context context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID, "Ödeme hatırlatıcıları", NotificationManager.IMPORTANCE_DEFAULT);
-            channel.setDescription("Kredi kartı ve fatura son ödeme tarihleri");
+                    CHANNEL_ID, L10n.text(context, R.string.channel_name), NotificationManager.IMPORTANCE_DEFAULT);
+            channel.setDescription(L10n.text(context, R.string.channel_description));
             context.getSystemService(NotificationManager.class).createNotificationChannel(channel);
         }
     }
@@ -101,11 +101,11 @@ public class ReminderReceiver extends BroadcastReceiver {
                 if (thisMonth.equals(item.optString("paidMonth"))) continue;
                 int days = daysUntil(item.optInt("dueDay", 15), today);
                 if (days > REMIND_DAYS) continue;
-                String name = item.optString("name", "Ödeme");
-                String when = days == 0 ? "bugün" : days + " gün sonra";
-                lines.add("cc".equals(item.optString("kind"))
-                        ? name + " kartının son ödemesi " + when
-                        : name + " faturasının son ödemesi " + when);
+                String name = item.optString("name");
+                boolean card = "cc".equals(item.optString("kind"));
+                lines.add(days == 0
+                        ? L10n.text(context, card ? R.string.card_due_today : R.string.bill_due_today, name)
+                        : L10n.days(context, card ? R.plurals.card_due : R.plurals.bill_due, days, name));
             }
         } catch (Exception ignored) {
             return;
@@ -122,7 +122,7 @@ public class ReminderReceiver extends BroadcastReceiver {
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle("Yaklaşan ödemeler")
+                .setContentTitle(L10n.text(context, R.string.upcoming_payments))
                 .setContentText(lines.get(0) + (lines.size() > 1 ? " (+" + (lines.size() - 1) + ")" : ""))
                 .setStyle(style)
                 .setContentIntent(contentIntent)

@@ -1,6 +1,6 @@
 name: Yayınla
 
-# v1.3.0 gibi bir etiket gönderilince imzalı APK üretip GitHub Releases'e ekler.
+# v1.5.0 gibi bir etiket gönderilince imzalı APK üretip GitHub Releases'e ekler.
 on:
   push:
     tags: ['v*']

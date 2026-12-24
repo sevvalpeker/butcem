@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 public class BackupAndWidgetTest {
 
@@ -54,7 +55,9 @@ public class BackupAndWidgetTest {
 
     @Test
     public void format_matchesTheApp() {
-        assertEquals("₺ 12.346", BudgetWidget.format(12345.6));
-        assertEquals("₺ -500", BudgetWidget.format(-500));
+        Locale tr = new Locale("tr", "TR");
+        assertEquals("₺ 12.346", BudgetWidget.format(12345.6, tr));
+        assertEquals("₺ -500", BudgetWidget.format(-500, tr));
+        assertEquals("₺ 12,346", BudgetWidget.format(12345.6, Locale.UK));
     }
 }

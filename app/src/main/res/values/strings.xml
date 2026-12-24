@@ -1,9 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Bütçem</string>
+    <string name="app_name" translatable="false">Bütçem</string>
     <string name="widget_left">%1$s ayı kalan</string>
     <string name="widget_preview_label">Bu ay kalan</string>
-    <string name="widget_preview_amount">₺ •••</string>
+    <string name="widget_preview_amount" translatable="false">₺ •••</string>
     <string name="widget_add">Harcama ekle</string>
     <string name="widget_description">Bu ayın kalanını gösterir, tek dokunuşla harcama ekler</string>
+    <string name="widget_open">Açmak için dokunun</string>
+
+    <string name="channel_name">Ödeme hatırlatıcıları</string>
+    <string name="channel_description">Kredi kartı ve fatura son ödeme tarihleri</string>
+    <string name="upcoming_payments">Yaklaşan ödemeler</string>
+    <string name="card_due_today">%1$s kartının son ödemesi bugün</string>
+    <string name="bill_due_today">%1$s faturasının son ödemesi bugün</string>
+    <plurals name="card_due">
+        <item quantity="other">%1$s kartının son ödemesi %2$d gün sonra</item>
+    </plurals>
+    <plurals name="bill_due">
+        <item quantity="other">%1$s faturasının son ödemesi %2$d gün sonra</item>
+    </plurals>
+
+    <string name="pick_file">Dosya seç</string>
+    <string name="need_screen_lock">Önce telefonun ayarlarından ekran kilidi kurun (PIN, desen ya da parmak izi)</string>
+    <string name="lock_removed">Telefonda ekran kilidi olmadığı için uygulama kilidi kapatıldı</string>
+    <string name="unlock">🔒 Kilidi aç</string>
+    <string name="authenticate">Devam etmek için kimliğinizi doğrulayın</string>
+    <string name="folder_picker_failed">Klasör seçici açılamadı</string>
+    <string name="chosen_folder">Seçilen klasör</string>
+    <string name="backup_saved">Yedek kaydedildi</string>
+    <string name="backup_failed">Yedek kaydedilemedi: %1$s</string>
 </resources>
